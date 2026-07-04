@@ -1,0 +1,83 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <!-- Profile Header -->
+        <div class="post-card text-center">
+            <img src="{{ profile.profile_pic.url }}" class="profile-pic-lg mb-3" alt="Profile Picture">
+            <h4>{{ profile_user.username }}</h4>
+            <p class="text-muted">{{ profile.bio|default:"No bio yet." }}</p>
+            
+            <div class="d-flex justify-content-center gap-4 mb-3">
+                <div>
+                    <strong>{{ profile_user.post_set.count }}</strong> 
+                    <span class="text-muted">Posts</span>
+                </div>
+                <div>
+                    <a href="{% url 'followers_list' profile_user.username %}" class="text-decoration-none text-dark">
+                        <strong>{{ profile.followers.count }}</strong> 
+                        <span class="text-muted">Followers</span>
+                    </a>
+                </div>
+                <div>
+                    <a href="{% url 'following_list' profile_user.username %}" class="text-decoration-none text-dark">
+                        <strong>{{ profile.following.count }}</strong> 
+                        <span class="text-muted">Following</span>
+                    </a>
+                </div>
+            </div>
+
+            {% if user != profile_user %}
+                {% if is_following %}
+                    <a href="{% url 'unfollow_user' profile_user.username %}" class="btn btn-outline-danger">
+                        <i class="bi bi-person-dash"></i> Unfollow
+                    </a>
+                {% else %}
+                    <a href="{% url 'follow_user' profile_user.username %}" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Follow
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Edit Profile
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- User's Posts -->
+        <div class="mt-4">
+            <h5 class="mb-3">Posts</h5>
+            {% for post in posts %}
+                <div class="post-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{% url 'profile_detail' post.author.username %}" class="text-decoration-none text-dark fw-bold">
+                                {{ post.author.username }}
+                            </a>
+                            <span class="text-muted small ms-2">{{ post.created_at|timesince }} ago</span>
+                        </div>
+                        {% if post.author == user %}
+                            <a href="{% url 'post_delete' post.id %}" class="text-danger" onclick="return confirm('Delete this post?')"><i class="bi bi-trash"></i></a>
+                        {% endif %}
+                    </div>
+                    <p class="mt-2">{{ post.content|linebreaksbr }}</p>
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="post-image mb-2" alt="Post image">
+                    {% endif %}
+                    <div class="d-flex gap-3">
+                        <span><i class="bi bi-heart"></i> {{ post.get_likes_count }}</span>
+                        <span><i class="bi bi-chat-dots"></i> {{ post.get_comments_count }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center text-muted py-3">
+                    <p>No posts yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

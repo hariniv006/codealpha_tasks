@@ -1,0 +1,63 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Cart - E-Shop{% endblock %}
+
+{% block content %}
+<h1>Shopping Cart</h1>
+
+{% if cart_items %}
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+                <tr>
+                    <td>
+                        <strong>{{ item.product.name }}</strong><br>
+                        <small>{{ item.product.category.name }}</small>
+                        <br>
+                        <small style="color: #666;">Available: {{ item.max_stock }}</small>
+                    </td>
+                    <td>${{ item.product.price }}</td>
+                    <td>
+                        <form method="POST" action="{% url 'update_cart' item.product.id %}" style="display: flex; gap: 0.5rem;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                   min="1" max="{{ item.max_stock }}" class="quantity-input">
+                            <button type="submit" class="btn">Update</button>
+                        </form>
+                    </td>
+                    <td>${{ item.subtotal|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-danger">Remove</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="text-align: right;"><strong>Total:</strong></td>
+                <td colspan="2"><strong>${{ total|floatformat:2 }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <div style="margin-top: 2rem; text-align: right;">
+        <a href="{% url 'product_list' %}" class="btn">Continue Shopping</a>
+        <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <h2>Your cart is empty</h2>
+        <p>Browse our products and add some items to your cart!</p>
+        <a href="{% url 'product_list' %}" class="btn" style="margin-top: 1rem;">Start Shopping</a>
+    </div>
+{% endif %}
+{% endblock %}

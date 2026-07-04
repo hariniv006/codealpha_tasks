@@ -1,0 +1,54 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmation - E-Shop{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 2rem;">
+    <div style="background-color: #d4edda; color: #155724; padding: 2rem; border-radius: 8px; margin-bottom: 2rem;">
+        <h1>Thank You for Your Order!</h1>
+        <p>Order #{{ order.id }} has been placed successfully.</p>
+    </div>
+    
+    <div style="max-width: 600px; margin: 0 auto; text-align: left;">
+        <h3>Order Details</h3>
+        <p><strong>Order Date:</strong> {{ order.created_at|date:"F j, Y, g:i a" }}</p>
+        <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+        <p><strong>Total Amount:</strong> ${{ order.total_amount }}</p>
+        <p><strong>Shipping Address:</strong> {{ order.shipping_address|linebreaks }}</p>
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+        
+        <h3>Items Ordered</h3>
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.price }}</td>
+                    <td>${{ item.get_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" style="text-align: right;"><strong>Total:</strong></td>
+                    <td><strong>${{ order.total_amount }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="{% url 'product_list' %}" class="btn">Continue Shopping</a>
+            <a href="{% url 'order_history' %}" class="btn">View All Orders</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

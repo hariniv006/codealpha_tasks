@@ -1,0 +1,20 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* Custom styling for product form */
+    .field-image_preview img {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 5px;
+        max-width: 300px;
+    }
+    
+    .field-image_preview {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="post-card">
+            <form method="get" class="d-flex gap-2">
+                {{ form.query }}
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+            </form>
+        </div>
+
+        {% if query %}
+            <h5 class="mb-3">Results for "{{ query }}"</h5>
+
+            {% if users %}
+                <div class="post-card">
+                    <h6>Users</h6>
+                    {% for user in users %}
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <a href="{% url 'profile_detail' user.username %}">
+                                <img src="{{ user.profile.profile_pic.url }}" class="profile-pic-sm" alt="Profile">
+                            </a>
+                            <div>
+                                <a href="{% url 'profile_detail' user.username %}" class="text-decoration-none text-dark fw-bold">
+                                    {{ user.username }}
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if posts %}
+                <div class="post-card mt-3">
+                    <h6>Posts</h6>
+                    {% for post in posts %}
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{% url 'profile_detail' post.author.username %}">
+                                    <img src="{{ post.author.profile.profile_pic.url }}" class="profile-pic-sm" style="width: 30px; height: 30px;" alt="Profile">
+                                </a>
+                                <div>
+                                    <a href="{% url 'profile_detail' post.author.username %}" class="text-decoration-none text-dark fw-bold">
+                                        {{ post.author.username }}
+                                    </a>
+                                    <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-muted">
+                                        {{ post.content|truncatechars:100 }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if not users and not posts %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-search fs-1 d-block mb-2"></i>
+                    <p>No results found for "{{ query }}"</p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

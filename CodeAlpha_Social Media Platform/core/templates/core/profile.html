@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="post-card">
+            <h4 class="mb-4"><i class="bi bi-person-circle me-2"></i>Edit Profile</h4>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="text-center mb-3">
+                    <img src="{{ user.profile.profile_pic.url }}" class="profile-pic-lg mb-3" alt="Profile Picture">
+                </div>
+                {{ u_form|crispy }}
+                {{ p_form|crispy }}
+                <button type="submit" class="btn btn-primary">Update Profile</button>
+            </form>
+        </div>
+
+        <div class="post-card mt-4">
+            <div class="row text-center">
+                <div class="col">
+                    <h5>{{ user.post_set.count }}</h5>
+                    <small class="text-muted">Posts</small>
+                </div>
+                <div class="col">
+                    <h5>{{ user.profile.followers.count }}</h5>
+                    <small class="text-muted">Followers</small>
+                </div>
+                <div class="col">
+                    <h5>{{ user.profile.following.count }}</h5>
+                    <small class="text-muted">Following</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Posts -->
+        <div class="mt-4">
+            <h5 class="mb-3">My Posts</h5>
+            {% for post in posts %}
+                <div class="post-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="text-muted small">{{ post.created_at|timesince }} ago</span>
+                        </div>
+                        <div>
+                            <a href="{% url 'post_edit' post.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'post_delete' post.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this post?')"><i class="bi bi-trash"></i></a>
+                        </div>
+                    </div>
+                    <p class="mt-2">{{ post.content|truncatechars:100 }}</p>
+                    <div class="d-flex gap-3">
+                        <span><i class="bi bi-heart"></i> {{ post.get_likes_count }}</span>
+                        <span><i class="bi bi-chat-dots"></i> {{ post.get_comments_count }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted text-center">You haven't created any posts yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Post Detail{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="post-card">
+            <div class="d-flex align-items-start gap-3">
+                <a href="{% url 'profile_detail' post.author.username %}">
+                    <img src="{{ post.author.profile.profile_pic.url }}" class="profile-pic-md" alt="Profile">
+                </a>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{% url 'profile_detail' post.author.username %}" class="fw-bold text-decoration-none text-dark">
+                                {{ post.author.username }}
+                            </a>
+                            <span class="text-muted small ms-2">{{ post.created_at|timesince }} ago</span>
+                        </div>
+                        {% if post.author == user %}
+                            <div>
+                                <a href="{% url 'post_edit' post.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <a href="{% url 'post_delete' post.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this post?')"><i class="bi bi-trash"></i></a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <p class="mt-2">{{ post.content|linebreaksbr }}</p>
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="post-image mb-2" alt="Post image">
+                    {% endif %}
+                    
+                    <div class="d-flex align-items-center gap-4 border-top pt-2 mt-2">
+                        <span>
+                            <i class="bi bi-heart{% if post|is_liked_by:user %}-fill{% endif %}"></i> 
+                            {{ post.get_likes_count }}
+                        </span>
+                        <span>
+                            <i class="bi bi-chat-dots"></i> 
+                            {{ post.get_comments_count }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="post-card">
+            <h5 class="mb-3">Comments</h5>
+            {% for comment in post.comment_set.all %}
+                <div class="d-flex align-items-start gap-2 mb-3">
+                    <img src="{{ comment.author.profile.profile_pic.url }}" class="profile-pic-sm" style="width: 35px; height: 35px;" alt="Profile">
+                    <div>
+                        <strong class="small">{{ comment.author.username }}</strong>
+                        <p class="mb-0">{{ comment.content }}</p>
+                        <span class="text-muted small">{{ comment.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">No comments yet. Be the first to comment!</p>
+            {% endfor %}
+
+            <!-- Add Comment -->
+            <form method="post" class="d-flex comment-box mt-3">
+                {% csrf_token %}
+                <input type="text" name="content" class="form-control form-control-sm border-0 bg-transparent" placeholder="Write a comment...">
+                <button type="submit" class="btn btn-link text-primary text-decoration-none">Post</button>
+            </form>
+        </div>
+
+        <a href="{% url 'feed' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Feed</a>
+    </div>
+</div>
+{% endblock %}

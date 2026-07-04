@@ -1,0 +1,151 @@
+{% extends 'core/base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block title %}Feed{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <!-- Create Post -->
+        <div class="post-card">
+            <div class="d-flex align-items-start gap-3">
+                <img src="{{ user.profile.profile_pic.url }}" class="profile-pic-md" alt="Profile">
+                <div class="flex-grow-1">
+                    <a href="{% url 'post_create' %}" class="btn btn-light w-100 text-start rounded-pill" style="color: #65676b;">
+                        What's on your mind?
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts -->
+        {% for post in posts %}
+            <div class="post-card" id="post-{{ post.id }}">
+                <div class="d-flex align-items-start gap-3">
+                    <a href="{% url 'profile_detail' post.author.username %}">
+                        <img src="{{ post.author.profile.profile_pic.url }}" class="profile-pic-md" alt="Profile">
+                    </a>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <a href="{% url 'profile_detail' post.author.username %}" class="fw-bold text-decoration-none text-dark">
+                                    {{ post.author.username }}
+                                </a>
+                                <span class="text-muted small ms-2">{{ post.created_at|timesince }} ago</span>
+                            </div>
+                            {% if post.author == user %}
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{% url 'post_edit' post.id %}"><i class="bi bi-pencil"></i> Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="{% url 'post_delete' post.id %}" onclick="return confirm('Delete this post?')"><i class="bi bi-trash"></i> Delete</a></li>
+                                    </ul>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <p class="mt-2">{{ post.content|linebreaksbr }}</p>
+                        {% if post.image %}
+                            <img src="{{ post.image.url }}" class="post-image mb-2" alt="Post image">
+                        {% endif %}
+                        
+                        <!-- Actions -->
+                        <div class="d-flex align-items-center gap-4 border-top pt-2 mt-2">
+                            <button class="like-btn {% if user in post.get_liked_users %}liked{% endif %}" data-post-id="{{ post.id }}">
+                                <i class="bi {% if user in post.get_liked_users %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                  
+                                <span class="like-count">{{ post.get_likes_count }}</span>
+                            </button>
+                            <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-muted">
+                                <i class="bi bi-chat-dots"></i> {{ post.get_comments_count }}
+                            </a>
+                        </div>
+
+                        <!-- Comments -->
+                        <div class="mt-3">
+                            {% for comment in post.comment_set.all|slice:":3" %}
+                                <div class="d-flex align-items-start gap-2 mb-2">
+                                    <img src="{{ comment.author.profile.profile_pic.url }}" class="profile-pic-sm" style="width: 30px; height: 30px;" alt="Profile">
+                                    <div>
+                                        <strong class="small">{{ comment.author.username }}</strong>
+                                        <span class="small">{{ comment.content }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% if post.comment_set.count > 3 %}
+                                <a href="{% url 'post_detail' post.id %}" class="text-muted small">View all {{ post.get_comments_count }} comments</a>
+                            {% endif %}
+                            
+                            <!-- Add Comment -->
+                            <form method="post" action="{% url 'post_detail' post.id %}" class="d-flex comment-box mt-2">
+                                {% csrf_token %}
+                                <input type="text" name="content" class="form-control form-control-sm border-0 bg-transparent" placeholder="Write a comment...">
+                                <button type="submit" class="btn btn-link text-primary text-decoration-none">Post</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                <p>No posts yet. Follow some users or create your first post!</p>
+            </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        {% if posts.has_other_pages %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if posts.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    {% for num in posts.paginator.page_range %}
+                        {% if posts.number == num %}
+                            <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if posts.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.like-btn').click(function() {
+        var btn = $(this);
+        var postId = btn.data('post-id');
+        $.ajax({
+            url: '{% url "like_post_ajax" %}',
+            method: 'POST',
+            data: {
+                'post_id': postId,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(data) {
+                var icon = btn.find('i');
+                var count = btn.find('.like-count');
+                if (data.liked) {
+                    icon.removeClass('bi-heart').addClass('bi-heart-fill');
+                    btn.addClass('liked');
+                } else {
+                    icon.removeClass('bi-heart-fill').addClass('bi-heart');
+                    btn.removeClass('liked');
+                }
+                count.text(data.likes_count);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
